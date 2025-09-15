@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Weather App</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 2rem; background: #f0f8ff; }
+    .card { max-width:520px; margin:0 auto; padding:1.5rem; background:white; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.08); }
+    input, button { padding:0.6rem; font-size:1rem; }
+    .row { display:flex; gap:0.5rem; margin-bottom:1rem; }
+    .result { margin-top:1rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Weather App</h2>
+    <div class="row">
+      <input id="city" placeholder="Enter city (e.g. Kuwait)" value="Kuwait" />
+      <button id="get">Get Weather</button>
+    </div>
+    <div id="out" class="result">Enter a city and click "Get Weather".</div>
+    <p style="font-size:0.9rem;color:#666;margin-top:1rem">This app uses a backend to keep your OpenWeather API key secret.</p>
+  </div>
+
+  <script>
+    document.getElementById('get').addEventListener('click', async () => {
+      const city = document.getElementById('city').value || 'Kuwait';
+      const out = document.getElementById('out');
+      out.textContent = 'Loading...';
+      try {
+        const resp = await fetch('/api/weather?city=' + encodeURIComponent(city));
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({}));
+          out.textContent = err.error || 'Failed to fetch';
+          return;
+        }
+        const data = await resp.json();
+        out.innerHTML = `<strong>${data.city}, ${data.country}</strong><br>
+          ${data.weather} (${data.description})<br>
+          Temp: ${data.temp}°C (feels like ${data.feels_like}°C)<br>
+          Humidity: ${data.humidity}%`;
+      } catch (e) {
+        out.textContent = 'Network error';
+      }
+    });
+  </script>
+</body>
+</html>
